@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resources - LafargeHolcim</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; }
+        .sidebar {
+            position: fixed; top: 0; left: 0; width: 250px; height: 100%;
+            background: linear-gradient(180deg, #1a2a4a 0%, #0d1b35 100%); z-index: 1000;
+        }
+        .sidebar-logo { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo h4 { color: white; margin: 10px 0 0 0; font-size: 15px; }
+        .sidebar-logo p { color: rgba(255,255,255,0.5); font-size: 11px; }
+        .sidebar-menu { padding: 20px 0; }
+        .sidebar-menu .menu-title { padding: 10px 20px; font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+        .sidebar-menu a { display: flex; align-items: center; padding: 12px 20px; color: rgba(255,255,255,0.7); text-decoration: none; transition: 0.3s; font-size: 14px; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.1); color: white; border-left: 3px solid #4a9fd4; }
+        .sidebar-menu a i { width: 20px; margin-right: 10px; }
+        .main-content { margin-left: 250px; min-height: 100vh; }
+        .topbar { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .topbar h5 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 7px 15px; border-radius: 6px; font-size: 13px; text-decoration: none; }
+        .btn-logout:hover { background: #c82333; color: white; }
+        .content { padding: 30px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .page-header h2 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .page-header p { color: #666; margin: 5px 0 0 0; font-size: 14px; }
+        .btn-add { background: linear-gradient(135deg, #1a2a4a 0%, #0d1b35 100%); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(26,42,74,0.3); transition: 0.3s; }
+        .btn-add:hover { transform: translateY(-2px); color: white; }
+        .resource-table { background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        .resource-table table { width: 100%; border-collapse: collapse; }
+        .resource-table thead { background: linear-gradient(135deg, #1a2a4a 0%, #0d1b35 100%); }
+        .resource-table thead th { color: white; padding: 15px 20px; font-size: 13px; font-weight: bold; border: none; }
+        .resource-table tbody tr { border-bottom: 1px solid #f0f2f5; transition: 0.2s; }
+        .resource-table tbody tr:hover { background: #f8f9ff; }
+        .resource-table tbody td { padding: 15px 20px; font-size: 14px; color: #333; vertical-align: middle; }
+        .type-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; background: rgba(74,159,212,0.1); color: #2980b9; }
+        .badge-dispo { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .dispo-oui { background: rgba(40,167,69,0.1); color: #28a745; }
+        .dispo-non { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .action-btns { display: flex; gap: 8px; }
+        .btn-edit { background: rgba(255,193,7,0.1); color: #e0a800; border: 1px solid rgba(255,193,7,0.3); padding: 6px 14px; border-radius: 6px; font-size: 12px; text-decoration: none; transition: 0.3s; }
+        .btn-edit:hover { background: #ffc107; color: white; }
+        .btn-delete { background: rgba(220,53,69,0.1); color: #dc3545; border: 1px solid rgba(220,53,69,0.3); padding: 6px 14px; border-radius: 6px; font-size: 12px; text-decoration: none; transition: 0.3s; }
+        .btn-delete:hover { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:40px;">🏭</div>
+        <h4>LafargeHolcim</h4>
+        <p>Meknès</p>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-title">Principal</div>
+        <a th:href="@{/dashboard}"><i class="fa fa-dashboard"></i> Dashboard</a>
+        <div class="menu-title">Gestion</div>
+        <a th:href="@{/projets}"><i class="fa fa-folder"></i> Projets</a>
+        <a th:href="@{/techniciens}"><i class="fa fa-users"></i> Techniciens</a>
+        <a th:href="@{/resources}" class="active"><i class="fa fa-wrench"></i> Resources</a>
+        <a th:href="@{/soustraitances}"><i class="fa fa-handshake-o"></i> Sous-traitances</a>
+        <div class="menu-title">Administration</div>
+        <a th:href="@{/utilisateurs}"><i class="fa fa-user-circle"></i> Utilisateurs</a>
+        <div class="menu-title">Compte</div>
+        <a th:href="@{/logout}"><i class="fa fa-sign-out"></i> Déconnexion</a>
+    </div>
+</div>
+<div class="main-content">
+    <div class="topbar">
+        <h5><i class="fa fa-wrench"></i> Gestion des Resources</h5>
+        <a th:href="@{/logout}" class="btn-logout"><i class="fa fa-sign-out"></i> Déconnexion</a>
+    </div>
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h2>Resources</h2>
+                <p th:text="${#lists.size(resources)} + ' resource(s) enregistrée(s)'">0 resources</p>
+            </div>
+            <a th:href="@{/resources/new}" class="btn-add">
+                <i class="fa fa-plus"></i> Nouvelle Resource
+            </a>
+        </div>
+
+        <div class="resource-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>Modèle</th>
+                        <th>Immatriculation</th>
+                        <th>Disponibilité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="res : ${resources}">
+                        <td><strong th:text="${res.nom}">Nom</strong></td>
+                        <td><span class="type-badge" th:text="${res.type}">Type</span></td>
+                        <td th:text="${res.modele}">Modèle</td>
+                        <td th:text="${res.immatriculation}">Immat</td>
+                        <td>
+                            <span class="badge-dispo"
+                                  th:classappend="${res.disponible} ? 'dispo-oui' : 'dispo-non'">
+                                <i th:class="${res.disponible} ? 'fa fa-check-circle' : 'fa fa-times-circle'"></i>
+                                <span th:text="${res.disponible} ? 'Disponible' : 'Indisponible'"></span>
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <a th:href="@{/resources/edit/{id}(id=${res.id})}" class="btn-edit">
+                                    <i class="fa fa-edit"></i> Modifier
+                                </a>
+                                <a th:href="@{/resources/delete/{id}(id=${res.id})}"
+                                   class="btn-delete"
+                                   onclick="return confirm('Supprimer cette resource ?')">
+                                    <i class="fa fa-trash"></i> Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+</body>
+</html>

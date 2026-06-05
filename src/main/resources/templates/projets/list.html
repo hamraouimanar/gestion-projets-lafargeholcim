@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Projets - LafargeHolcim</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; }
+
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: 250px;
+            height: 100%;
+            background: linear-gradient(180deg, #1a2a4a 0%, #0d1b35 100%);
+            z-index: 1000;
+        }
+        .sidebar-logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-logo h4 { color: white; margin: 10px 0 0 0; font-size: 14px; }
+        .sidebar-logo p { color: rgba(255,255,255,0.5); font-size: 11px; }
+        .sidebar-menu { padding: 20px 0; }
+        .sidebar-menu .menu-title {
+            padding: 10px 20px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+        }
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 3px solid #4a9fd4;
+        }
+        .sidebar-menu a i { width: 20px; margin-right: 10px; }
+
+        .main-content { margin-left: 250px; min-height: 100vh; }
+
+        .topbar {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .topbar h5 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 5px;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .btn-logout:hover { background: #c82333; color: white; }
+
+        .content { padding: 30px; }
+
+        /* QUICK ACCESS BUTTONS */
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .quick-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .quick-btn-primary {
+            background: linear-gradient(135deg, #1a2a4a 0%, #0d1b35 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(26,42,74,0.3);
+        }
+        .quick-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26,42,74,0.4);
+            color: white;
+        }
+        .quick-btn-blue {
+            background: linear-gradient(135deg, #4a9fd4 0%, #2980b9 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(74,159,212,0.3);
+        }
+        .quick-btn-blue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74,159,212,0.4);
+            color: white;
+        }
+        .quick-btn-green {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+        }
+        .quick-btn-green:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+        .quick-btn-icon {
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .quick-btn-text span { display: block; font-size: 11px; font-weight: normal; opacity: 0.8; }
+
+        /* PAGE TITLE */
+        .page-title { margin-bottom: 20px; }
+        .page-title h2 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .page-title p { color: #666; margin: 5px 0 0 0; }
+
+        /* PROJET CARDS */
+        .projet-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #1a2a4a;
+            transition: 0.3s;
+        }
+        .projet-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .projet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .projet-header h5 { color: #1a2a4a; margin: 0; font-weight: bold; }
+
+        .badge-statut {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .statut-planifie { background: rgba(255,193,7,0.1); color: #e0a800; }
+        .statut-en_cours { background: rgba(74,159,212,0.1); color: #4a9fd4; }
+        .statut-termine { background: rgba(40,167,69,0.1); color: #28a745; }
+        .statut-annule { background: rgba(220,53,69,0.1); color: #dc3545; }
+
+        .projet-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 13px;
+        }
+        .meta-item i { color: #4a9fd4; }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .chip {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chip-tech { background: rgba(26,42,74,0.08); color: #1a2a4a; }
+        .chip-resource { background: rgba(74,159,212,0.08); color: #2980b9; }
+
+        .projet-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        .btn-edit {
+            background: rgba(255,193,7,0.1);
+            color: #e0a800;
+            border: 1px solid rgba(255,193,7,0.3);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-edit:hover { background: #ffc107; color: white; }
+        .btn-delete {
+            background: rgba(220,53,69,0.1);
+            color: #dc3545;
+            border: 1px solid rgba(220,53,69,0.3);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-delete:hover { background: #dc3545; color: white; }
+        .btn-detail {
+            background: rgba(26,42,74,0.08);
+            color: #1a2a4a;
+            border: 1px solid rgba(26,42,74,0.2);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-detail:hover { background: #1a2a4a; color: white; }
+
+        .section-title {
+            color: #1a2a4a;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            background: white;
+            border-radius: 10px;
+        }
+        .empty-state i { font-size: 60px; color: #ddd; margin-bottom: 20px; display: block; }
+
+        .priorite-haute { border-left-color: #dc3545 !important; }
+        .priorite-moyenne { border-left-color: #ffc107 !important; }
+        .priorite-basse { border-left-color: #28a745 !important; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:35px;">🏭</div>
+        <h4>LafargeHolcim</h4>
+        <p>Meknès</p>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-title">Principal</div>
+        <a th:href="@{/dashboard}"><i class="fa fa-dashboard"></i> Dashboard</a>
+        <div class="menu-title">Gestion</div>
+        <a th:href="@{/projets}" class="active"><i class="fa fa-folder"></i> Projets</a>
+        <a th:href="@{/techniciens}"><i class="fa fa-users"></i> Techniciens</a>
+        <a th:href="@{/resources}"><i class="fa fa-wrench"></i> Resources</a>
+        <a th:href="@{/soustraitances}"><i class="fa fa-handshake-o"></i> Sous-traitances</a>
+        <div class="menu-title">Administration</div>
+        <a th:href="@{/utilisateurs}"><i class="fa fa-user-circle"></i> Utilisateurs</a>
+        <div class="menu-title">Compte</div>
+        <a th:href="@{/logout}"><i class="fa fa-sign-out"></i> Déconnexion</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="topbar">
+        <h5><i class="fa fa-folder"></i> Gestion des Projets</h5>
+        <a th:href="@{/logout}" class="btn-logout">
+            <i class="fa fa-sign-out"></i> Déconnexion
+        </a>
+    </div>
+
+    <div class="content">
+
+        <!-- QUICK ACTIONS -->
+        <div class="quick-actions">
+            <a th:href="@{/projets/new}" class="quick-btn quick-btn-primary">
+                <div class="quick-btn-icon">
+                    <i class="fa fa-plus"></i>
+                </div>
+                <div class="quick-btn-text">
+                    Nouveau Projet
+                    <span>Créer et affecter</span>
+                </div>
+            </a>
+            <a th:href="@{/techniciens}" class="quick-btn quick-btn-blue">
+                <div class="quick-btn-icon">
+                    <i class="fa fa-users"></i>
+                </div>
+                <div class="quick-btn-text">
+                    Techniciens
+                    <span>Gérer les techniciens</span>
+                </div>
+            </a>
+            <a th:href="@{/resources}" class="quick-btn quick-btn-green">
+                <div class="quick-btn-icon">
+                    <i class="fa fa-wrench"></i>
+                </div>
+                <div class="quick-btn-text">
+                    Resources
+                    <span>Gérer les resources</span>
+                </div>
+            </a>
+            <a th:href="@{/dashboard}" class="quick-btn quick-btn-blue">
+                <div class="quick-btn-icon">
+                    <i class="fa fa-dashboard"></i>
+                </div>
+                <div class="quick-btn-text">
+                    Dashboard
+                    <span>Voir les statistiques</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- PAGE TITLE -->
+        <div class="page-title">
+            <h2>Liste des Projets</h2>
+            <p th:text="${#lists.size(projets)} + ' projet(s) trouvé(s)'">Projets</p>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div th:if="${#lists.isEmpty(projets)}" class="empty-state">
+            <i class="fa fa-folder-open"></i>
+            <h4>Aucun projet créé</h4>
+            <p>Commencez par créer votre premier projet</p>
+            <a th:href="@{/projets/new}" class="quick-btn quick-btn-primary" style="display:inline-flex; margin-top:20px;">
+                <i class="fa fa-plus"></i> Créer un projet
+            </a>
+        </div>
+
+        <!-- LISTE PROJETS -->
+        <div th:each="projet : ${projets}"
+             class="projet-card"
+             th:classappend="${projet.priorite == 'HAUTE'} ? 'priorite-haute' : (${projet.priorite == 'BASSE'} ? 'priorite-basse' : 'priorite-moyenne')">
+
+            <div class="projet-header">
+                <h5>
+                    <i class="fa fa-folder" style="color:#4a9fd4;"></i>
+                    <span th:text="${projet.nom}">Nom</span>
+                </h5>
+                <span class="badge-statut"
+                      th:classappend="'statut-' + ${#strings.toLowerCase(projet.statut)}"
+                      th:text="${projet.statut}">Statut</span>
+            </div>
+
+            <div class="projet-meta">
+                <div class="meta-item">
+                    <i class="fa fa-tag"></i>
+                    <span th:text="${projet.type}">Type</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fa fa-flag"></i>
+                    <span th:text="'Priorité : ' + ${projet.priorite}">Priorité</span>
+                </div>
+                <div class="meta-item" th:if="${projet.chefProjet}">
+					<span th:if="${projet.chefProjet != null}"
+					      th:text="${projet.chefProjet.nom + ' ' + projet.chefProjet.prenom}">Chef</span>                </div>
+            </div>
+
+            <div th:if="${projet.description}" style="color:#666; font-size:13px; margin-bottom:12px;">
+                <i class="fa fa-align-left" style="color:#4a9fd4;"></i>
+                <span th:text="${projet.description}">Description</span>
+            </div>
+
+            <!-- Techniciens affectés -->
+            <div th:if="${not #sets.isEmpty(projet.techniciens)}" class="chips">
+                <span th:each="tech : ${projet.techniciens}" class="chip chip-tech">
+                    <i class="fa fa-user"></i>
+                    <span th:text="${tech.nom + ' ' + tech.prenom}">Technicien</span>
+                </span>
+            </div>
+
+            <!-- Resources affectées -->
+            <div th:if="${not #sets.isEmpty(projet.resources)}" class="chips">
+                <span th:each="res : ${projet.resources}" class="chip chip-resource">
+                    <i class="fa fa-wrench"></i>
+                    <span th:text="${res.nom}">Resource</span>
+                </span>
+            </div>
+
+            <div class="projet-actions">
+               
+                <a th:href="@{/projets/edit/{id}(id=${projet.id})}" class="btn-edit">
+                    <i class="fa fa-edit"></i> Modifier
+                </a>
+                <a th:href="@{/projets/delete/{id}(id=${projet.id})}"
+                   class="btn-delete"
+                   onclick="return confirm('Supprimer ce projet ?')">
+                    <i class="fa fa-trash"></i> Supprimer
+                </a>
+				<a th:href="@{/taches/projet/{id}(id=${projet.id})}" class="btn-detail">
+				        <i class="fa fa-tasks"></i> Tâches
+				    </a>
+				    
+				   
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+</body>
+</html>

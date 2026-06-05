@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tâches - LafargeHolcim</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; }
+        .sidebar { position: fixed; top: 0; left: 0; width: 250px; height: 100%; background: linear-gradient(180deg, #1a2a4a 0%, #0d1b35 100%); z-index: 1000; overflow-y: auto; }
+        .sidebar-logo { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo h4 { color: white; margin: 10px 0 0 0; font-size: 15px; }
+        .sidebar-logo p { color: rgba(255,255,255,0.5); font-size: 11px; }
+        .sidebar-menu { padding: 20px 0; }
+        .sidebar-menu .menu-title { padding: 10px 20px; font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+        .sidebar-menu a { display: flex; align-items: center; padding: 12px 20px; color: rgba(255,255,255,0.7); text-decoration: none; transition: 0.3s; font-size: 14px; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.1); color: white; border-left: 3px solid #4a9fd4; }
+        .sidebar-menu a i { width: 20px; margin-right: 10px; }
+        .main-content { margin-left: 250px; min-height: 100vh; }
+        .topbar { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .topbar h5 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 7px 15px; border-radius: 6px; font-size: 13px; text-decoration: none; }
+        .btn-logout:hover { background: #c82333; color: white; }
+        .content { padding: 30px; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .page-header h2 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .page-header p { color: #666; margin: 5px 0 0 0; }
+
+        .btn-add { background: linear-gradient(135deg, #1a2a4a 0%, #0d1b35 100%); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(26,42,74,0.3); transition: 0.3s; }
+        .btn-add:hover { transform: translateY(-2px); color: white; }
+        .btn-back { background: #f0f2f5; color: #666; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px; margin-right: 10px; }
+        .btn-back:hover { background: #e0e0e0; color: #333; }
+
+        /* KANBAN */
+        .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .kanban-col { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .kanban-col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 2px solid #f0f2f5; }
+        .kanban-col-title { font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+        .col-afaire .kanban-col-title { color: #6c757d; }
+        .col-encours .kanban-col-title { color: #4a9fd4; }
+        .col-termine .kanban-col-title { color: #28a745; }
+        .col-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-afaire { background: #6c757d; }
+        .dot-encours { background: #4a9fd4; }
+        .dot-termine { background: #28a745; }
+        .count-badge { background: #f0f2f5; color: #666; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+
+        .tache-card { background: #f8f9ff; border-radius: 10px; padding: 15px; margin-bottom: 12px; border-left: 3px solid; transition: 0.3s; }
+        .tache-card:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .tache-card.priorite-haute { border-left-color: #dc3545; }
+        .tache-card.priorite-moyenne { border-left-color: #ffc107; }
+        .tache-card.priorite-basse { border-left-color: #28a745; }
+
+        .tache-titre { font-weight: bold; color: #1a2a4a; font-size: 14px; margin-bottom: 6px; }
+        .tache-desc { color: #666; font-size: 12px; margin-bottom: 8px; }
+        .tache-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .tache-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+        .badge-date { background: rgba(26,42,74,0.08); color: #1a2a4a; }
+        .badge-tech { background: rgba(74,159,212,0.1); color: #2980b9; }
+        .badge-priorite-haute { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .badge-priorite-moyenne { background: rgba(255,193,7,0.1); color: #e0a800; }
+        .badge-priorite-basse { background: rgba(40,167,69,0.1); color: #28a745; }
+
+        .tache-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+        .btn-statut { padding: 3px 8px; border-radius: 5px; font-size: 11px; text-decoration: none; transition: 0.3s; border: 1px solid; }
+        .btn-encours { background: rgba(74,159,212,0.1); color: #4a9fd4; border-color: rgba(74,159,212,0.3); }
+        .btn-encours:hover { background: #4a9fd4; color: white; }
+        .btn-termine { background: rgba(40,167,69,0.1); color: #28a745; border-color: rgba(40,167,69,0.3); }
+        .btn-termine:hover { background: #28a745; color: white; }
+        .btn-edit-tache { background: rgba(255,193,7,0.1); color: #e0a800; border-color: rgba(255,193,7,0.3); padding: 3px 8px; border-radius: 5px; font-size: 11px; text-decoration: none; }
+        .btn-edit-tache:hover { background: #ffc107; color: white; }
+        .btn-desactiver { background: rgba(108,117,125,0.1); color: #6c757d; border-color: rgba(108,117,125,0.3); padding: 3px 8px; border-radius: 5px; font-size: 11px; text-decoration: none; }
+        .btn-desactiver:hover { background: #6c757d; color: white; }
+
+        .empty-col { text-align: center; padding: 30px 15px; color: #999; font-size: 13px; }
+        .empty-col i { font-size: 30px; color: #ddd; display: block; margin-bottom: 10px; }
+
+        .projet-info { background: white; border-radius: 12px; padding: 20px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .projet-info-item { display: flex; align-items: center; gap: 6px; color: #666; font-size: 13px; }
+        .projet-info-item i { color: #4a9fd4; }
+        .projet-info-item strong { color: #1a2a4a; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:40px;">🏭</div>
+        <h4>LafargeHolcim</h4>
+        <p>Meknès</p>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-title">Principal</div>
+        <a th:href="@{/dashboard}"><i class="fa fa-dashboard"></i> Dashboard</a>
+        <div class="menu-title">Gestion</div>
+        <a th:href="@{/projets}" class="active"><i class="fa fa-folder"></i> Projets</a>
+        <a th:href="@{/techniciens}"><i class="fa fa-users"></i> Techniciens</a>
+        <a th:href="@{/resources}"><i class="fa fa-wrench"></i> Resources</a>
+        <a th:href="@{/soustraitances}"><i class="fa fa-handshake-o"></i> Sous-traitances</a>
+        <div class="menu-title">Administration</div>
+        <a th:href="@{/utilisateurs}"><i class="fa fa-user-circle"></i> Utilisateurs</a>
+        <div class="menu-title">Compte</div>
+        <a th:href="@{/logout}"><i class="fa fa-sign-out"></i> Déconnexion</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <h5><i class="fa fa-tasks"></i> Tâches du projet</h5>
+        <a th:href="@{/logout}" class="btn-logout"><i class="fa fa-sign-out"></i> Déconnexion</a>
+    </div>
+
+    <div class="content">
+
+        <!-- INFO PROJET -->
+        <div class="projet-info">
+            <div class="projet-info-item">
+                <i class="fa fa-folder"></i>
+                <strong th:text="${projet.nom}">Projet</strong>
+            </div>
+            <div class="projet-info-item">
+                <i class="fa fa-tag"></i>
+                <span th:text="${projet.type}">Type</span>
+            </div>
+            <div class="projet-info-item">
+                <i class="fa fa-flag"></i>
+                <span th:text="${projet.statut}">Statut</span>
+            </div>
+            <div class="projet-info-item" th:if="${projet.chefProjet}">
+                <i class="fa fa-user"></i>
+                <span th:text="${projet.chefProjet}">Chef</span>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div>
+                <h2>Planification des Tâches</h2>
+                <p th:text="${#lists.size(taches)} + ' tâche(s) active(s)'">0 tâches</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <a th:href="@{/projets}" class="btn-back">
+                    <i class="fa fa-arrow-left"></i> Retour
+                </a>
+                <a th:href="@{/taches/new/{id}(id=${projet.id})}" class="btn-add">
+                    <i class="fa fa-plus"></i> Nouvelle Tâche
+                </a>
+            </div>
+        </div>
+
+        <!-- KANBAN -->
+        <div class="kanban">
+
+            <!-- A FAIRE -->
+            <div class="kanban-col col-afaire">
+                <div class="kanban-col-header">
+                    <div class="kanban-col-title">
+                        <div class="col-dot dot-afaire"></div>
+                        À Faire
+                    </div>
+                    <span class="count-badge"
+                          th:text="${#lists.size(taches.?[statut == 'A_FAIRE'])}">0</span>
+                </div>
+
+                <div th:each="tache : ${taches}" th:if="${tache.statut == 'A_FAIRE'}">
+                    <div class="tache-card"
+                         th:classappend="'priorite-' + ${#strings.toLowerCase(tache.priorite)}">
+                        <div class="tache-titre" th:text="${tache.titre}">Titre</div>
+                        <div class="tache-desc" th:if="${tache.description}" th:text="${tache.description}">Desc</div>
+                        <div class="tache-meta">
+                            <span class="tache-badge badge-date">
+                                <i class="fa fa-calendar"></i>
+                                <span th:text="${tache.dateDebut}">Date</span>
+                            </span>
+                            <span class="tache-badge badge-date">
+                                <i class="fa fa-calendar-check-o"></i>
+                                <span th:text="${tache.dateFin}">Date</span>
+                            </span>
+                            <span th:if="${tache.technicien}" class="tache-badge badge-tech">
+                                <i class="fa fa-user"></i>
+                                <span th:text="${tache.technicien.nom + ' ' + tache.technicien.prenom}">Tech</span>
+                            </span>
+                            <span class="tache-badge"
+                                  th:classappend="'badge-priorite-' + ${#strings.toLowerCase(tache.priorite)}"
+                                  th:text="${tache.priorite}">Priorité</span>
+                        </div>
+                        <div class="tache-actions">
+                            <a th:href="@{/taches/changer-statut/{id}/EN_COURS(id=${tache.id})}"
+                               class="btn-statut btn-encours">
+                                <i class="fa fa-play"></i> Démarrer
+                            </a>
+                            <a th:href="@{/taches/edit/{id}(id=${tache.id})}"
+                               class="btn-edit-tache">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a th:href="@{/taches/desactiver/{id}(id=${tache.id})}"
+                               class="btn-desactiver"
+                               onclick="return confirm('Désactiver cette tâche ?')">
+                                <i class="fa fa-ban"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(taches.?[statut == 'A_FAIRE'])}" class="empty-col">
+                    <i class="fa fa-check"></i>
+                    Aucune tâche
+                </div>
+            </div>
+
+            <!-- EN COURS -->
+            <div class="kanban-col col-encours">
+                <div class="kanban-col-header">
+                    <div class="kanban-col-title">
+                        <div class="col-dot dot-encours"></div>
+                        En Cours
+                    </div>
+                    <span class="count-badge"
+                          th:text="${#lists.size(taches.?[statut == 'EN_COURS'])}">0</span>
+                </div>
+
+                <div th:each="tache : ${taches}" th:if="${tache.statut == 'EN_COURS'}">
+                    <div class="tache-card"
+                         th:classappend="'priorite-' + ${#strings.toLowerCase(tache.priorite)}">
+                        <div class="tache-titre" th:text="${tache.titre}">Titre</div>
+                        <div class="tache-desc" th:if="${tache.description}" th:text="${tache.description}">Desc</div>
+                        <div class="tache-meta">
+                            <span class="tache-badge badge-date">
+                                <i class="fa fa-calendar"></i>
+                                <span th:text="${tache.dateDebut}">Date</span>
+                            </span>
+                            <span class="tache-badge badge-date">
+                                <i class="fa fa-calendar-check-o"></i>
+                                <span th:text="${tache.dateFin}">Date fin</span>
+                            </span>
+                            <span th:if="${tache.technicien}" class="tache-badge badge-tech">
+                                <i class="fa fa-user"></i>
+                                <span th:text="${tache.technicien.nom + ' ' + tache.technicien.prenom}">Tech</span>
+                            </span>
+                            <span class="tache-badge"
+                                  th:classappend="'badge-priorite-' + ${#strings.toLowerCase(tache.priorite)}"
+                                  th:text="${tache.priorite}">Priorité</span>
+                        </div>
+                        <div class="tache-actions">
+                            <a th:href="@{/taches/changer-statut/{id}/TERMINE(id=${tache.id})}"
+                               class="btn-statut btn-termine">
+                                <i class="fa fa-check"></i> Terminer
+                            </a>
+                            <a th:href="@{/taches/edit/{id}(id=${tache.id})}"
+                               class="btn-edit-tache">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a th:href="@{/taches/desactiver/{id}(id=${tache.id})}"
+                               class="btn-desactiver"
+                               onclick="return confirm('Désactiver cette tâche ?')">
+                                <i class="fa fa-ban"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(taches.?[statut == 'EN_COURS'])}" class="empty-col">
+                    <i class="fa fa-spinner"></i>
+                    Aucune tâche
+                </div>
+            </div>
+
+            <!-- TERMINE -->
+            <div class="kanban-col col-termine">
+                <div class="kanban-col-header">
+                    <div class="kanban-col-title">
+                        <div class="col-dot dot-termine"></div>
+                        Terminé
+                    </div>
+                    <span class="count-badge"
+                          th:text="${#lists.size(taches.?[statut == 'TERMINE'])}">0</span>
+                </div>
+
+                <div th:each="tache : ${taches}" th:if="${tache.statut == 'TERMINE'}">
+                    <div class="tache-card"
+                         th:classappend="'priorite-' + ${#strings.toLowerCase(tache.priorite)}">
+                        <div class="tache-titre" th:text="${tache.titre}">Titre</div>
+                        <div class="tache-desc" th:if="${tache.description}" th:text="${tache.description}">Desc</div>
+                        <div class="tache-meta">
+                            <span class="tache-badge badge-date">
+                                <i class="fa fa-calendar"></i>
+                                <span th:text="${tache.dateDebut}">Date</span>
+                            </span>
+                            <span class="tache-badge badge-date">
+                                <i class="fa fa-calendar-check-o"></i>
+                                <span th:text="${tache.dateFin}">Date fin</span>
+                            </span>
+                            <span th:if="${tache.technicien}" class="tache-badge badge-tech">
+                                <i class="fa fa-user"></i>
+                                <span th:text="${tache.technicien.nom + ' ' + tache.technicien.prenom}">Tech</span>
+                            </span>
+                        </div>
+                        <div class="tache-actions">
+                            <a th:href="@{/taches/changer-statut/{id}/A_FAIRE(id=${tache.id})}"
+                               class="btn-statut btn-encours">
+                                <i class="fa fa-undo"></i> Rouvrir
+                            </a>
+                            <a th:href="@{/taches/desactiver/{id}(id=${tache.id})}"
+                               class="btn-desactiver"
+                               onclick="return confirm('Désactiver cette tâche ?')">
+                                <i class="fa fa-ban"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(taches.?[statut == 'TERMINE'])}" class="empty-col">
+                    <i class="fa fa-flag-checkered"></i>
+                    Aucune tâche
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+</body>
+</html>

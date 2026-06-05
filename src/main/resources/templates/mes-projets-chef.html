@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Projets - Chef de Projet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; }
+        .sidebar {
+            position: fixed; top: 0; left: 0;
+            width: 250px; height: 100%;
+            background: linear-gradient(180deg, #1a2a4a 0%, #0d1b35 100%);
+            z-index: 1000; overflow-y: auto;
+        }
+        .sidebar-logo { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo h4 { color: white; margin: 10px 0 0 0; font-size: 15px; }
+        .sidebar-logo p { color: rgba(255,255,255,0.5); font-size: 11px; }
+        .sidebar-menu { padding: 20px 0; }
+        .sidebar-menu .menu-title { padding: 10px 20px; font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+        .sidebar-menu a { display: flex; align-items: center; padding: 12px 20px; color: rgba(255,255,255,0.7); text-decoration: none; transition: 0.3s; font-size: 14px; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.1); color: white; border-left: 3px solid #4a9fd4; }
+        .sidebar-menu a i { width: 20px; margin-right: 10px; }
+        .main-content { margin-left: 250px; min-height: 100vh; }
+        .topbar { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .topbar h5 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-avatar { width: 35px; height: 35px; background: #4a9fd4; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 7px 15px; border-radius: 6px; font-size: 13px; text-decoration: none; }
+        .btn-logout:hover { background: #c82333; color: white; }
+        .content { padding: 30px; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
+        .page-header h2 { color: #1a2a4a; font-weight: bold; margin: 0; }
+        .page-header p { color: #666; margin: 5px 0 0 0; }
+        .btn-nouveau-projet {
+            background: linear-gradient(135deg, #1a2a4a 0%, #0d1b35 100%);
+            color: white; padding: 10px 20px; border-radius: 8px;
+            text-decoration: none; font-size: 14px; font-weight: bold;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(26,42,74,0.3); transition: 0.3s;
+            white-space: nowrap;
+        }
+        .btn-nouveau-projet:hover { transform: translateY(-2px); color: white; box-shadow: 0 6px 20px rgba(26,42,74,0.4); }
+
+        /* STATS */
+        .stats-row { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .stat-mini { background: white; border-radius: 10px; padding: 15px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 12px; flex: 1; min-width: 150px; }
+        .stat-mini-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .icon-blue { background: rgba(26,42,74,0.1); color: #1a2a4a; }
+        .icon-teal { background: rgba(74,159,212,0.1); color: #4a9fd4; }
+        .icon-green { background: rgba(40,167,69,0.1); color: #28a745; }
+        .icon-orange { background: rgba(253,126,20,0.1); color: #fd7e14; }
+        .icon-purple { background: rgba(111,66,193,0.1); color: #6f42c1; }
+        .stat-mini h4 { margin: 0; color: #1a2a4a; font-size: 22px; font-weight: bold; }
+        .stat-mini p { margin: 0; color: #666; font-size: 12px; }
+
+        /* SECTION TITLE */
+        .section-title { color: #1a2a4a; font-weight: bold; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #f0f2f5; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: #4a9fd4; }
+
+        /* PROJET CARD */
+        .projet-card { background: white; border-radius: 12px; padding: 20px 25px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-top: 4px solid #4a9fd4; transition: 0.3s; }
+        .projet-card:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .projet-card.priorite-haute { border-top-color: #dc3545; }
+        .projet-card.priorite-basse { border-top-color: #28a745; }
+        .projet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .projet-header h4 { color: #1a2a4a; margin: 0; font-weight: bold; }
+        .badge-statut { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .statut-planifie { background: rgba(255,193,7,0.1); color: #e0a800; }
+        .statut-en_cours { background: rgba(74,159,212,0.1); color: #4a9fd4; }
+        .statut-termine { background: rgba(40,167,69,0.1); color: #28a745; }
+        .statut-annule { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .projet-meta { display: flex; gap: 15px; margin-bottom: 12px; flex-wrap: wrap; }
+        .meta-item { display: flex; align-items: center; gap: 5px; color: #666; font-size: 13px; }
+        .meta-item i { color: #4a9fd4; }
+
+        /* CHIPS */
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .chip-tech { background: rgba(26,42,74,0.08); color: #1a2a4a; padding: 4px 12px; border-radius: 20px; font-size: 12px; display: flex; align-items: center; gap: 4px; border: 1px solid rgba(26,42,74,0.15); }
+        .chip-resource { background: rgba(74,159,212,0.08); color: #2980b9; padding: 4px 12px; border-radius: 20px; font-size: 12px; display: flex; align-items: center; gap: 4px; border: 1px solid rgba(74,159,212,0.2); }
+
+        /* SUB SECTION */
+        .sub-section { margin-top: 12px; }
+        .sub-section-title { font-size: 11px; font-weight: bold; color: #1a2a4a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .sub-section-title i { color: #4a9fd4; }
+
+        /* TACHES */
+        .tache-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; margin-bottom: 5px; background: #f8f9ff; border-left: 3px solid; }
+        .tache-afaire { border-left-color: #6c757d; }
+        .tache-encours { border-left-color: #4a9fd4; }
+        .tache-termine { border-left-color: #28a745; }
+        .tache-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .dot-afaire { background: #6c757d; }
+        .dot-encours { background: #4a9fd4; }
+        .dot-termine { background: #28a745; }
+        .tache-titre { font-weight: bold; color: #1a2a4a; font-size: 12px; flex: 1; }
+        .tache-tech { color: #666; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+        .tache-date { color: #666; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+        .tache-date i, .tache-tech i { color: #4a9fd4; }
+        .tache-priorite { padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+        .prio-haute { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .prio-moyenne { background: rgba(255,193,7,0.1); color: #e0a800; }
+        .prio-basse { background: rgba(40,167,69,0.1); color: #28a745; }
+
+        /* PROGRESS */
+        .progress-bar-container { margin: 10px 0; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-bottom: 4px; }
+        .progress { height: 5px; border-radius: 3px; background: #f0f2f5; }
+        .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(135deg, #4a9fd4, #1a2a4a); }
+
+        /* ACTIONS */
+        .projet-actions { display: flex; gap: 8px; margin-top: 15px; padding-top: 12px; border-top: 1px solid #f0f2f5; justify-content: flex-end; flex-wrap: wrap; }
+        .btn-action { padding: 7px 14px; border-radius: 6px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
+        .btn-taches { background: rgba(74,159,212,0.1); color: #4a9fd4; border: 1px solid rgba(74,159,212,0.3); }
+        .btn-taches:hover { background: #4a9fd4; color: white; }
+        .btn-modifier { background: rgba(255,193,7,0.1); color: #e0a800; border: 1px solid rgba(255,193,7,0.3); }
+        .btn-modifier:hover { background: #ffc107; color: white; }
+        .btn-supprimer { background: rgba(220,53,69,0.1); color: #dc3545; border: 1px solid rgba(220,53,69,0.3); }
+        .btn-supprimer:hover { background: #dc3545; color: white; }
+
+        /* EMPTY */
+        .empty-state { text-align: center; padding: 60px; background: white; border-radius: 12px; color: #666; }
+        .empty-state i { font-size: 60px; color: #ddd; margin-bottom: 20px; display: block; }
+        .btn-empty { background: linear-gradient(135deg, #1a2a4a, #0d1b35); color: white; padding: 10px 25px; border-radius: 8px; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; }
+        .btn-empty:hover { color: white; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:40px;">🏭</div>
+        <h4>LafargeHolcim</h4>
+        <p>Meknès</p>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-title">Mes Projets</div>
+        <a th:href="@{/mes-projets-chef}" class="active">
+            <i class="fa fa-folder"></i> Mes Projets
+        </a>
+        <a th:href="@{/projets/new}">
+            <i class="fa fa-plus-circle"></i> Nouveau Projet
+        </a>
+        <a th:href="@{/calendrier}">
+            <i class="fa fa-calendar"></i> Calendrier
+        </a>
+        <div class="menu-title">Compte</div>
+        <a th:href="@{/logout}">
+            <i class="fa fa-sign-out"></i> Déconnexion
+        </a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="topbar">
+        <h5><i class="fa fa-folder"></i> Mes Projets — Chef de Projet</h5>
+        <div class="user-info">
+            <div class="user-avatar"><i class="fa fa-user-tie"></i></div>
+            <span style="color:#1a2a4a; font-weight:bold;" th:text="${username}">Chef</span>
+            <a th:href="@{/logout}" class="btn-logout">
+                <i class="fa fa-sign-out"></i> Déconnexion
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <div>
+                <h2 th:text="'Bonjour, ' + ${utilisateur?.prenom != null ? utilisateur.prenom + ' ' + utilisateur.nom : username} + ' !'">Bonjour !</h2>
+                <p>Vue d'ensemble de vos projets, équipes et avancement des tâches</p>
+            </div>
+            <a th:href="@{/projets/new}" class="btn-nouveau-projet">
+                <i class="fa fa-plus"></i> Nouveau Projet
+            </a>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-row">
+            <div class="stat-mini">
+                <div class="stat-mini-icon icon-blue">
+                    <i class="fa fa-folder"></i>
+                </div>
+                <div>
+                    <h4 th:text="${#lists.size(projets)}">0</h4>
+                    <p>Projets gérés</p>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-icon icon-teal">
+                    <i class="fa fa-spinner"></i>
+                </div>
+                <div>
+                    <h4 th:text="${projetsEnCours}">0</h4>
+                    <p>En cours</p>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-icon icon-green">
+                    <i class="fa fa-check-circle"></i>
+                </div>
+                <div>
+                    <h4 th:text="${projetsTermines}">0</h4>
+                    <p>Terminés</p>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-icon icon-orange">
+                    <i class="fa fa-tasks"></i>
+                </div>
+                <div>
+                    <h4 th:text="${totalTaches}">0</h4>
+                    <p>Total tâches</p>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-icon icon-purple">
+                    <i class="fa fa-flag-checkered"></i>
+                </div>
+                <div>
+                    <h4 th:text="${tachesTerminees}">0</h4>
+                    <p>Tâches terminées</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div th:if="${#lists.isEmpty(projets)}" class="empty-state">
+            <i class="fa fa-folder-open"></i>
+            <h4>Aucun projet assigné</h4>
+            <p>Vous n'avez pas encore de projets en tant que chef de projet.</p>
+            <a th:href="@{/projets/new}" class="btn-empty">
+                <i class="fa fa-plus"></i> Créer mon premier projet
+            </a>
+        </div>
+
+        <!-- PROJETS -->
+        <div th:if="${not #lists.isEmpty(projets)}">
+            <h4 class="section-title">
+                <i class="fa fa-folder"></i>
+                Mes Projets
+                (<span th:text="${#lists.size(projets)}">0</span>)
+            </h4>
+
+            <div th:each="projet : ${projets}"
+                 class="projet-card"
+                 th:classappend="${projet.priorite == 'HAUTE'} ? 'priorite-haute' : (${projet.priorite == 'BASSE'} ? 'priorite-basse' : '')">
+
+                <!-- HEADER -->
+                <div class="projet-header">
+                    <h4>
+                        <i class="fa fa-folder" style="color:#4a9fd4;"></i>
+                        <span th:text="${projet.nom}">Nom</span>
+                    </h4>
+                    <span class="badge-statut"
+                          th:classappend="'statut-' + ${#strings.toLowerCase(projet.statut)}"
+                          th:text="${projet.statut}">Statut</span>
+                </div>
+
+                <!-- META -->
+                <div class="projet-meta">
+                    <div class="meta-item">
+                        <i class="fa fa-tag"></i>
+                        <span th:text="${projet.type}">Type</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fa fa-flag"></i>
+                        <span th:text="'Priorité : ' + ${projet.priorite}">Priorité</span>
+                    </div>
+                    <div class="meta-item" th:if="${projet.chefDepartement != null}">
+                        <i class="fa fa-building"></i>
+                        <span th:text="'Dept : ' + ${projet.chefDepartement}">Dept</span>
+                    </div>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div th:if="${projet.description != null and !projet.description.isEmpty()}"
+                     style="color:#666; font-size:13px; padding:8px 12px; background:#f8f9ff; border-radius:8px; border-left:3px solid #4a9fd4; margin-bottom:10px;">
+                    <i class="fa fa-info-circle" style="color:#4a9fd4;"></i>
+                    <span th:text="${projet.description}">Description</span>
+                </div>
+
+                <!-- TECHNICIENS -->
+                <div class="sub-section" th:if="${not #sets.isEmpty(projet.techniciens)}">
+                    <div class="sub-section-title">
+                        <i class="fa fa-users"></i> Équipe Techniciens
+                    </div>
+                    <div class="chips">
+                        <span th:each="tech : ${projet.techniciens}" class="chip-tech">
+                            <i class="fa fa-user"></i>
+                            <span th:text="${tech.nom + ' ' + tech.prenom}">Tech</span>
+                            <span style="color:#999;" th:text="'(' + ${tech.specialite} + ')'">Spécialité</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- RESOURCES -->
+                <div class="sub-section" th:if="${not #sets.isEmpty(projet.resources)}">
+                    <div class="sub-section-title">
+                        <i class="fa fa-wrench"></i> Resources Affectées
+                    </div>
+                    <div class="chips">
+                        <span th:each="res : ${projet.resources}" class="chip-resource">
+                            <i class="fa fa-wrench"></i>
+                            <span th:text="${res.nom}">Resource</span>
+                            <span style="color:#999;" th:text="'— ' + ${res.type}">Type</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- TACHES -->
+                <div class="sub-section">
+                    <div class="sub-section-title">
+                        <i class="fa fa-tasks"></i>
+                        Tâches
+                        (<span th:text="${#lists.size(projet.taches)}">0</span>)
+                    </div>
+
+                    <!-- Progress -->
+                    <div th:if="${not #lists.isEmpty(projet.taches)}" class="progress-bar-container">
+                        <div class="progress-label">
+                            <span>Avancement</span>
+                            <span th:text="${#lists.size(projet.taches.?[statut == 'TERMINE'])} + '/' + ${#lists.size(projet.taches)} + ' terminées'">0/0</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-fill"
+                                 th:style="'width:' + (${#lists.size(projet.taches)} > 0 ? ${#lists.size(projet.taches.?[statut == 'TERMINE'])} * 100 / ${#lists.size(projet.taches)} : 0) + '%'">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Liste tâches -->
+                    <div th:each="tache : ${projet.taches}"
+                         class="tache-row"
+                         th:classappend="${tache.statut == 'TERMINE'} ? 'tache-termine' : (${tache.statut == 'EN_COURS'} ? 'tache-encours' : 'tache-afaire')"
+                         style="margin-top:6px;">
+                        <div class="tache-dot"
+                             th:classappend="${tache.statut == 'TERMINE'} ? 'dot-termine' : (${tache.statut == 'EN_COURS'} ? 'dot-encours' : 'dot-afaire')">
+                        </div>
+                        <span class="tache-titre" th:text="${tache.titre}">Titre</span>
+                        <span class="tache-tech" th:if="${tache.technicien != null}">
+                            <i class="fa fa-user"></i>
+                            <span th:text="${tache.technicien.nom + ' ' + tache.technicien.prenom}">Tech</span>
+                        </span>
+                        <span class="tache-date">
+                            <i class="fa fa-calendar"></i>
+                            <span th:text="${tache.dateDebut} + ' → ' + ${tache.dateFin}">Dates</span>
+                        </span>
+                        <span class="tache-priorite"
+                              th:classappend="${tache.priorite == 'HAUTE'} ? 'prio-haute' : (${tache.priorite == 'BASSE'} ? 'prio-basse' : 'prio-moyenne')"
+                              th:text="${tache.priorite}">Priorité</span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(projet.taches)}"
+                         style="color:#999; font-size:12px; text-align:center; padding:8px; background:#f8f9ff; border-radius:6px;">
+                        <i class="fa fa-info-circle"></i> Aucune tâche créée
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="projet-actions">
+                    <a th:href="@{/taches/projet/{id}(id=${projet.id})}" class="btn-action btn-taches">
+                        <i class="fa fa-tasks"></i> Gérer tâches
+                    </a>
+                    <a th:href="@{/projets/edit/{id}(id=${projet.id})}" class="btn-action btn-modifier">
+                        <i class="fa fa-edit"></i> Modifier
+                    </a>
+                    <a th:href="@{/projets/delete/{id}(id=${projet.id})}"
+                       class="btn-action btn-supprimer"
+                       onclick="return confirm('Supprimer ce projet ?')">
+                        <i class="fa fa-trash"></i> Supprimer
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+</body>
+</html>
